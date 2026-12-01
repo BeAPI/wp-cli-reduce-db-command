@@ -29,6 +29,7 @@ The following plugin data will be purged during optimization:
 - **GravityForms** (entries, form views and draft submissions)
 - **Log HTTP Requests**
 - **Matomo**
+- **Postmark** (e-mail log)
 - **PublishPress Future (post-expirator)**
 - **Rank Math**
 - **Redirection**

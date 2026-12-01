@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+## [0.0.8] - 2026-12-01
+### Added
+- Truncate the Postmark e-mail log (`postmark_log`), which holds recipients and subjects
+
 ## [0.0.7] - 2026-11-19
 ### Added
 - Truncate Gravity Forms draft submissions (`gf_draft_submissions`), the partial entries saved with "Save and Continue"
