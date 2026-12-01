@@ -42,6 +42,9 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			// WP Mail Logging
 			'wpml_mails',
 
+			// Postmark
+			'postmark_log',
+
 			// Broken Link Checkers
 			'blc_linkdata',
 			'blc_postdata',
