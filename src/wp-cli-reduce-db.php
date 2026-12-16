@@ -82,6 +82,15 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
 			// Complianz
 			'cmplz_statistics',
+			// Complianz (premium) data requests: name and e-mail
+			'cmplz_dnsmpd',
+
+			// Sugar Calendar ticketing: attendees, orders and tickets.
+			// Leading underscore so that tables such as misc_orders are not matched.
+			// Events, event meta and occurrences are site content and are kept.
+			'_sc_attendees',
+			'_sc_orders',
+			'_sc_tickets',
 
 			// FacetWP
 			'facetwp_cache',
