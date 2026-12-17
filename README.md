@@ -21,7 +21,7 @@ The following plugin data will be purged during optimization:
 - **Action Scheduler**
 - **Broken Link Checker**
 - **Cavalcade**
-- **Complianz** (consent statistics)
+- **Complianz** (consent statistics and data requests)
 - **Contact Form 7**
 - **FacetWP**
 - **FormidableForms**
@@ -35,6 +35,7 @@ The following plugin data will be purged during optimization:
 - **Redirection**
 - **SearchWP 3.x & 4.x**
 - **Stream**
+- **Sugar Calendar** (ticketing: attendees, orders, tickets)
 - **TA Links**
 - **ThirstyAffiliates**
 - **WP All Export**

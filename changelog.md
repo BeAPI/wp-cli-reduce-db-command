@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+## [0.0.9] - 2026-12-16
+### Added
+- Truncate Complianz data requests (`cmplz_dnsmpd`), which hold the requester's name and e-mail
+- Truncate the Sugar Calendar ticketing tables (`sc_attendees`, `sc_orders`, `sc_tickets`). Events, event meta and occurrences are kept
+
 ## [0.0.8] - 2026-12-01
 ### Added
 - Truncate the Postmark e-mail log (`postmark_log`), which holds recipients and subjects
