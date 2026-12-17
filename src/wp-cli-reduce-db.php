@@ -205,26 +205,38 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		];
 
 		public function __construct() {
-			$this->environment = wp_get_environment_type();
+			// Bedrock projects define WP_ENV, often without WP_ENVIRONMENT_TYPE: WordPress then reports "production" everywhere.
+			$this->environment = defined( 'WP_ENV' ) ? WP_ENV : wp_get_environment_type();
 		}
 
 		/**
 		 * Significantly reduce the size of the WordPress database by removing non-essential data, revisions, transients, orphaned data, and keeping only the 500 most recent contents for each content type.
 		 *
+		 * On a multisite, every site of the network is cleaned.
+		 *
+		 * The command asks for a confirmation in production. The environment is WP_ENV when it is defined (Bedrock), otherwise the WordPress environment type, which is "production" by default.
+		 *
 		 * ## OPTIONS
 		 *
-		 * [--tables-to-truncate]
+		 * [--tables-to-filter=<tables>]
 		 * : List of table names to truncate data separated with commas, this parameter is used to add new tables to be clean, not to redefine the default list.
+		 *
+		 * [--yes]
+		 * : Answer yes to the confirmation asked in production.
 		 *
 		 * ## EXAMPLES
 		 *
 		 *     wp reduce-db
-		 *     wp reduce-db --tables-to-truncate=postmeta,posts
+		 *     wp reduce-db --tables-to-filter=postmeta,posts
 		 *
-		 * @synopsis [--tables-to-filter]
+		 * @synopsis [--tables-to-filter=<tables>] [--yes]
 		 */
 		public function __invoke( $positional_args, $assoc_args = [] ) {
 			WP_CLI::log( sprintf( 'The current environment is: %s', $this->environment ) );
+
+			if ( 'production' === $this->environment ) {
+				WP_CLI::confirm( 'This command permanently deletes data and the environment is "production". Do you want to continue?', $assoc_args );
+			}
 
 			// Get initial size
 			$initial_db_size = $this->get_db_size();
@@ -303,7 +315,12 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					'command_args' => [ '--skip-themes --skip-plugins' ],
 					// Additional arguments to be passed to the $command.
 				];
-				$output  = WP_CLI::runcommand( 'transient delete  --all --url=' . $site['url'], $options );
+
+				// Switch explicitly: --url is ignored when the command reuses the current process.
+				$this->switch_to_blog( $site['id'] );
+				$output = WP_CLI::runcommand( 'transient delete --all', $options );
+				$this->restore_current_blog();
+
 				WP_CLI::log( $output );
 			}
 		}
@@ -526,20 +543,19 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				$output[] = [
 					'id'   => get_current_blog_id(),
 					'name' => get_bloginfo( 'blogname' ),
-					'url'  => get_home_url( '/' ),
 				];
 
 				return $output;
 			}
 
-			$sites = get_sites();
+			// Without "number", WordPress returns only the first 100 sites.
+			$sites = get_sites( [ 'number' => 0 ] );
 			foreach ( $sites as $site ) {
 				switch_to_blog( $site->blog_id );
 
 				$output[] = [
 					'id'   => $site->blog_id,
 					'name' => get_bloginfo( 'blogname' ),
-					'url'  => get_home_url( '/' ),
 				];
 
 				restore_current_blog();

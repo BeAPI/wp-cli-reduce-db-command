@@ -69,6 +69,24 @@ Start database cleanup
 ```
 wp reduce-db
 ```
+
+On a multisite, every site of the network is cleaned.
+
+Truncate more tables than the default list. Each value matches every table whose name contains it:
+```
+wp reduce-db --tables-to-filter=my_log,my_stats
+```
+
+The command permanently deletes data, so it asks for a confirmation in production. The environment is:
+
+- `WP_ENV` when it is defined (Bedrock);
+- otherwise the WordPress environment type, which is `production` when `WP_ENVIRONMENT_TYPE` is not defined.
+
+Use `--yes` to skip the confirmation, for example in a script. Without it and without a terminal, the command stops, deletes nothing and returns exit code 0:
+```
+wp reduce-db --yes
+```
+
 ## Credits
 
 Based on https://github.com/BeAPI/wp-cli-light-db-export for the table/plugin list
