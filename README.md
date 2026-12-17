@@ -77,7 +77,15 @@ Truncate more tables than the default list. Each value matches every table whose
 wp reduce-db --tables-to-filter=my_log,my_stats
 ```
 
-The command permanently deletes data, so it refuses to run when the environment type is `production`. This is also the WordPress default when `WP_ENVIRONMENT_TYPE` is not defined: on a copy of the site, define it as `local`, `development` or `staging` (environment variable or constant in `wp-config.php`).
+The command permanently deletes data, so it asks for a confirmation in production. The environment is:
+
+- `WP_ENV` when it is defined (Bedrock);
+- otherwise the WordPress environment type, which is `production` when `WP_ENVIRONMENT_TYPE` is not defined.
+
+Use `--yes` to skip the confirmation, for example in a script. Without it and without a terminal, the command stops, deletes nothing and returns exit code 0:
+```
+wp reduce-db --yes
+```
 
 ## Credits
 

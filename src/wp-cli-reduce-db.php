@@ -205,7 +205,8 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		];
 
 		public function __construct() {
-			$this->environment = wp_get_environment_type();
+			// Bedrock projects define WP_ENV, often without WP_ENVIRONMENT_TYPE: WordPress then reports "production" everywhere.
+			$this->environment = defined( 'WP_ENV' ) ? WP_ENV : wp_get_environment_type();
 		}
 
 		/**
@@ -213,25 +214,28 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		 *
 		 * On a multisite, every site of the network is cleaned.
 		 *
-		 * The command refuses to run when the environment type is "production", which is also the WordPress default when WP_ENVIRONMENT_TYPE is not defined.
+		 * The command asks for a confirmation in production. The environment is WP_ENV when it is defined (Bedrock), otherwise the WordPress environment type, which is "production" by default.
 		 *
 		 * ## OPTIONS
 		 *
 		 * [--tables-to-filter=<tables>]
 		 * : List of table names to truncate data separated with commas, this parameter is used to add new tables to be clean, not to redefine the default list.
 		 *
+		 * [--yes]
+		 * : Answer yes to the confirmation asked in production.
+		 *
 		 * ## EXAMPLES
 		 *
 		 *     wp reduce-db
 		 *     wp reduce-db --tables-to-filter=postmeta,posts
 		 *
-		 * @synopsis [--tables-to-filter=<tables>]
+		 * @synopsis [--tables-to-filter=<tables>] [--yes]
 		 */
 		public function __invoke( $positional_args, $assoc_args = [] ) {
 			WP_CLI::log( sprintf( 'The current environment is: %s', $this->environment ) );
 
 			if ( 'production' === $this->environment ) {
-				WP_CLI::error( 'This command permanently deletes data and cannot run in production. WordPress also reports "production" when WP_ENVIRONMENT_TYPE is not defined: set it to "local", "development" or "staging" on a copy of the site.' );
+				WP_CLI::confirm( 'This command permanently deletes data and the environment is "production". Do you want to continue?', $assoc_args );
 			}
 
 			// Get initial size
