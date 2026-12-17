@@ -69,6 +69,16 @@ Start database cleanup
 ```
 wp reduce-db
 ```
+
+On a multisite, every site of the network is cleaned.
+
+Truncate more tables than the default list. Each value matches every table whose name contains it:
+```
+wp reduce-db --tables-to-filter=my_log,my_stats
+```
+
+The command permanently deletes data, so it refuses to run when the environment type is `production`. This is also the WordPress default when `WP_ENVIRONMENT_TYPE` is not defined: on a copy of the site, define it as `local`, `development` or `staging` (environment variable or constant in `wp-config.php`).
+
 ## Credits
 
 Based on https://github.com/BeAPI/wp-cli-light-db-export for the table/plugin list

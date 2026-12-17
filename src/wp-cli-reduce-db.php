@@ -211,20 +211,28 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		/**
 		 * Significantly reduce the size of the WordPress database by removing non-essential data, revisions, transients, orphaned data, and keeping only the 500 most recent contents for each content type.
 		 *
+		 * On a multisite, every site of the network is cleaned.
+		 *
+		 * The command refuses to run when the environment type is "production", which is also the WordPress default when WP_ENVIRONMENT_TYPE is not defined.
+		 *
 		 * ## OPTIONS
 		 *
-		 * [--tables-to-truncate]
+		 * [--tables-to-filter=<tables>]
 		 * : List of table names to truncate data separated with commas, this parameter is used to add new tables to be clean, not to redefine the default list.
 		 *
 		 * ## EXAMPLES
 		 *
 		 *     wp reduce-db
-		 *     wp reduce-db --tables-to-truncate=postmeta,posts
+		 *     wp reduce-db --tables-to-filter=postmeta,posts
 		 *
-		 * @synopsis [--tables-to-filter]
+		 * @synopsis [--tables-to-filter=<tables>]
 		 */
 		public function __invoke( $positional_args, $assoc_args = [] ) {
 			WP_CLI::log( sprintf( 'The current environment is: %s', $this->environment ) );
+
+			if ( 'production' === $this->environment ) {
+				WP_CLI::error( 'This command permanently deletes data and cannot run in production. WordPress also reports "production" when WP_ENVIRONMENT_TYPE is not defined: set it to "local", "development" or "staging" on a copy of the site.' );
+			}
 
 			// Get initial size
 			$initial_db_size = $this->get_db_size();
@@ -303,7 +311,12 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					'command_args' => [ '--skip-themes --skip-plugins' ],
 					// Additional arguments to be passed to the $command.
 				];
-				$output  = WP_CLI::runcommand( 'transient delete  --all --url=' . $site['url'], $options );
+
+				// Switch explicitly: --url is ignored when the command reuses the current process.
+				$this->switch_to_blog( $site['id'] );
+				$output = WP_CLI::runcommand( 'transient delete --all', $options );
+				$this->restore_current_blog();
+
 				WP_CLI::log( $output );
 			}
 		}
@@ -526,20 +539,19 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				$output[] = [
 					'id'   => get_current_blog_id(),
 					'name' => get_bloginfo( 'blogname' ),
-					'url'  => get_home_url( '/' ),
 				];
 
 				return $output;
 			}
 
-			$sites = get_sites();
+			// Without "number", WordPress returns only the first 100 sites.
+			$sites = get_sites( [ 'number' => 0 ] );
 			foreach ( $sites as $site ) {
 				switch_to_blog( $site->blog_id );
 
 				$output[] = [
 					'id'   => $site->blog_id,
 					'name' => get_bloginfo( 'blogname' ),
-					'url'  => get_home_url( '/' ),
 				];
 
 				restore_current_blog();

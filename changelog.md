@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
+### Added
+- Refuse to run when `wp_get_environment_type()` returns `production`, which is also the WordPress default when `WP_ENVIRONMENT_TYPE` is not defined
+
+### Fixed
+- Clean every site of a multisite: revisions, oldest contents, oldest comments and orphans were only removed from the first 100 sites
+- Delete the transients of every site: only those of the current site were removed
+- Document the `--tables-to-filter` option under its real name (it was documented as `--tables-to-truncate`), and ignore it with a warning when it has no value
 
 ## [0.0.9] - 2026-12-16
 ### Added
